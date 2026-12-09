@@ -32,7 +32,7 @@ To **use** kona, see the documentation site at
 | `kernel` | guest kernel config and build |
 | `hack` | helper scripts (`pin-checksums.sh`, gates, repros) |
 | `spikes` | Phase 0 feasibility spikes, kept as history |
-| `docs` | the documentation site (MkDocs) |
+| `docs`, `website` | the documentation site: pages, and its Hugo configuration |
 
 The design records that the site already carries are not repeated here:
 [networking](https://alarin.dev/kona/networking/),

@@ -7,7 +7,8 @@
   real clusters. Unit tests don't need it.
 - **goreleaser**, **shellcheck**: for `make snapshot` and the shell checks
   CI runs.
-- **python3**: for the docs site (`make docs-serve`).
+- **hugo** (`brew install hugo`): for the docs site (`make docs-serve`).
+  The Hextra theme is a Hugo module, fetched through Go.
 
 ### mise, gopls and VS Code
 
