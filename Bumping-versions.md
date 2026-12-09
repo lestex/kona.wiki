@@ -52,6 +52,9 @@ container image inspect docker.io/library/registry:<version>   # descriptor.dige
    the change could affect them, and run `kona verify cluster`.
 5. PR. `node-images.yml` builds both images; on merge it publishes the new
    tags. The old tags stay on GHCR, so older kona releases keep working.
+   A new Kubernetes version is a new tag by itself; reset nothing.
+   `NODE_IMAGE_REVISION` only needs a bump when the image files change
+   without a version change.
 
 New node image tags only exist once the PR is merged, so a kona release
 with the bump should be cut after `node-images.yml` has pushed.

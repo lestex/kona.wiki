@@ -2,12 +2,18 @@ Every node VM boots one of two images from `ghcr.io/lestex/kona-node`:
 
 | Tag | Distribution | Built from |
 |---|---|---|
-| `v1.37.0-k3s1` (`K3S_VERSION`, `+` → `-`) | k3s | `images/node/Containerfile` |
-| `v1.37.1-kubeadm` (`KUBERNETES_VERSION` + `-kubeadm`) | kubeadm | `images/node/Containerfile.kubeadm` |
+| `v1.37.0-k3s1-r2` (`K3S_VERSION`, `+` → `-`) | k3s | `images/node/Containerfile` |
+| `v1.37.1-kubeadm-r2` (`KUBERNETES_VERSION` + `-kubeadm`) | kubeadm | `images/node/Containerfile.kubeadm` |
 
 OCI tags can't contain `+`, hence `v1.37.0-k3s1` for k3s `v1.37.0+k3s1`.
+The `-r2` is `NODE_IMAGE_REVISION` from `versions.env`. `container` never
+re-pulls a tag it already has, so **bump the revision in any PR that
+changes the image files** without changing a Kubernetes version;
+otherwise machines that have the old image keep running it.
+
 The tag is computed in two places that must agree: `images/node/Makefile`
-and `DefaultImage()` in `internal/distro/{k3s,kubeadm}`.
+and `distro.Image()` in `internal/distro` (used by each distro's
+`DefaultImage()`).
 
 ## What's in them
 
@@ -59,7 +65,7 @@ name and pass it explicitly:
 
 ```sh
 make -C images/node build REPO=localhost/kona-node
-kona create cluster itest --image localhost/kona-node:v1.37.0-k3s1
+kona create cluster itest --image localhost/kona-node:v1.37.0-k3s1-r2
 ```
 
 A node that is already running keeps the image it booted from; recreate

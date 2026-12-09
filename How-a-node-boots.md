@@ -42,9 +42,10 @@ container run -d --progress none --name kona-worker-1
   --dns <resolver>
   --cpus 2 --memory 2G
   -e KONA_NODE_IP=192.168.70.20/24 -e K3S_TOKEN=…
+  -e KONA_REQUIRE=CONFIG_NET_SCH_INGRESS                     # Cilium only
   -l kona.cluster=kona -l kona.role=worker
   -v kona-control-plane-1-data:/var/lib/rancher/k3s/server/db   # control planes
-  ghcr.io/lestex/kona-node:v1.37.0-k3s1
+  ghcr.io/lestex/kona-node:v1.37.0-k3s1-r2
   agent --server https://192.168.70.10:6443 --node-ip 192.168.70.20 …
 ```
 
@@ -68,10 +69,12 @@ hands over to the distribution:
    subnet forgets stale entries.
 2. **Kernel features.** It checks bridge netfilter, overlayfs, cgroup v2,
    nf_tables and VXLAN. A missing one stops the node with exit code 78 and
-   the `CONFIG_*` name, instead of a kubelet failing obscurely later. It
-   can also check `CONFIG_NET_SCH_INGRESS` and `CONFIG_GENEVE` when they
-   are listed in `KONA_REQUIRE`, but kona doesn't set that variable today,
-   so Cilium clusters don't get those two checks at boot.
+   the `CONFIG_*` name, instead of a kubelet failing obscurely later.
+   Features listed in `KONA_REQUIRE` are checked too: kona sets it on
+   Cilium nodes to `CONFIG_NET_SCH_INGRESS` (the clsact qdisc Cilium
+   attaches to, checked with `tc`), from `cni.CiliumKernelRequires()`.
+   The entrypoint can also check `CONFIG_GENEVE`, which nothing requires
+   while Cilium uses VXLAN.
 3. **cgroup v2** (k3s): moves every process into `/init` and delegates all
    controllers to child cgroups. Otherwise the kubelet can't create
    `kubepods` with controllers ("no internal processes" rule). systemd
